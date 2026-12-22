@@ -1,0 +1,33 @@
+brand: 行野服饰（虚构）
+db: apparel.db
+version: v2
+changelog:
+  - {version: v1, date: 2026-11-05, change: 初版口径}
+  - {version: v2, date: 2026-11-28, change: 消费金额扣除运费}
+
+extra_attributes:
+  size_pref: {label: 常穿尺码, type: enum, values: [S, M, L, XL], column: extra_attr, json_key: size_pref}
+
+categories: [外套, 针织, 裤装, T恤, 配饰]
+series: [城市, 户外, 基础, 设计师, 通勤, 休闲, 包袋, 帽子]
+coupons: {C01: 满300减50, C02: 满199减20, C03: 裤装专享券}
+
+valid_order:
+  description: 只算已签收的订单（服饰退货多，未签收的不算）
+  where: "status = 'received'"
+metric_sql:
+  spend_amount:    {sql: "SUM(amount_paid - refund_amount - shipping_fee)", description: 实付金额减退款，再减运费}
+  refund_amount:   {sql: "SUM(refund_amount)", description: 退款金额合计}
+  order_count:     {sql: "COUNT(DISTINCT CASE WHEN sale_type='normal' AND amount_paid - refund_amount > 0 THEN main_order_id END)", description: 按主订单号去重，拆单算一次，换货不算新购买，全额退款的不算}
+  avg_order_value: {sql: "SUM(amount_paid - refund_amount - shipping_fee) * 1.0 / NULLIF(COUNT(DISTINCT CASE WHEN sale_type='normal' AND amount_paid - refund_amount > 0 THEN main_order_id END), 0)", description: 消费金额除以购买次数}
+
+terms:
+  高价值:
+    description: 会员等级为金卡或黑卡
+    rule: {kind: attribute, field: member_level, op: in, value: [金卡, 黑卡]}
+  沉睡:
+    description: 距上次购买超过 225 天（复购间隔中位数约 150 天的 1.5 倍）
+    rule: {kind: metric, metric: days_since_last_purchase, op: ">", value: 225}
+  新客:
+    description: 最近 30 天注册
+    rule: {kind: attribute, field: register_date, op: within, window: {type: rolling_days, days: 30}}

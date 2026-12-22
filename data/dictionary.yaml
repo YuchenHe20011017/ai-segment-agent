@@ -1,0 +1,43 @@
+# 标签字典（两个品牌共用的部分）。品牌特有的字段和口径在 brands/<品牌>/brand.yaml。
+# kind: attribute 会员属性 / metric 交易指标（按口径计算） / event 行为事件
+# 模型只能看到这份说明，看不到任何会员数据。
+
+attributes:
+  gender:        {label: 性别, type: enum, values: [女, 男], column: gender}
+  city:          {label: 所在城市, type: enum, values: [杭州, 上海, 深圳, 广州, 北京, 成都, 南京, 武汉, 苏州, 宁波], column: city}
+  member_level:  {label: 会员等级, type: enum, values: [普通, 银卡, 金卡, 黑卡], column: member_level, note: 等级从低到高}
+  register_channel: {label: 注册渠道, type: enum, values: [门店, 小程序, 天猫, 抖音], column: register_channel}
+  register_date: {label: 注册日期, type: date, column: register_date, note: 可配合时间窗使用，例如“最近 30 天注册”}
+  birthday_month: {label: 生日月份, type: month, column: birthday, note: 取值 1-12，或 current_month 表示本月、next_month 表示下月}
+  age:           {label: 年龄, type: number, column: birthday, note: 按今天计算的周岁}
+  points:        {label: 当前积分, type: number, column: points}
+  home_store_city: {label: 归属门店所在城市, type: enum, values: [杭州, 上海, 深圳, 广州, 北京, 成都, 南京, 武汉, 苏州, 宁波], column: home_store_city}
+  is_employee:   {label: 是否员工, type: bool, column: is_employee, note: 营销活动通常要排除员工}
+  marketing_consent: {label: 同意营销协议, type: bool, column: marketing_consent}
+  sms_unsubscribed: {label: 已退订短信, type: bool, column: sms_unsubscribed}
+  wecom_friend:  {label: 是导购企业微信好友, type: bool, column: wecom_friend}
+  mini_sub_auth: {label: 授权小程序订阅消息, type: bool, column: mini_sub_auth}
+  marketable:    {label: 可营销, type: bool, column: marketable, note: 同意营销协议且未退订短信}
+
+metrics:
+  spend_amount:   {label: 消费金额, type: number, unit: 元, needs_window: true}
+  order_count:    {label: 购买次数, type: number, unit: 次, needs_window: true}
+  avg_order_value: {label: 客单价, type: number, unit: 元, needs_window: true}
+  refund_amount:  {label: 退款金额, type: number, unit: 元, needs_window: true}
+  days_since_last_purchase: {label: 距上次购买天数, type: number, unit: 天, needs_window: false, note: 从没买过的人不在范围内}
+  days_since_first_purchase: {label: 距首次购买天数, type: number, unit: 天, needs_window: false}
+
+events:
+  purchase:       {label: 购买, note: 有效订单，口径见品牌说明；可按品类、系列、商品筛选}
+  browse:         {label: 浏览商品, note: 可按品类、系列、商品筛选}
+  add_cart:       {label: 加购, note: 可按品类、系列、商品筛选}
+  coupon_receive: {label: 领券, note: 可按券名筛选，可加 coupon_status 为 unused 或 used}
+  coupon_use:     {label: 核销券}
+
+event_filters:
+  category: {label: 品类}
+  series:   {label: 系列}
+  sku:      {label: 商品编号}
+  coupon_id: {label: 券}
+  coupon_status: {label: 券状态, values: [unused, used]}
+  in_unused_coupon_scope: {label: 属于该会员未使用券的适用范围, type: bool, note: 用于“领了券没用、又来看过券能用的商品”这类需求}

@@ -1,0 +1,918 @@
+{
+ "beauty|上个月领了券没用、这周又来看过券能用的商品的人": {
+  "status": "ok",
+  "source": "Agent",
+  "rule": {
+   "logic": "and",
+   "conditions": [
+    {
+     "kind": "event",
+     "event": "coupon_receive",
+     "window": {
+      "type": "calendar",
+      "unit": "month",
+      "offset": -1
+     },
+     "op": "exists",
+     "filters": {
+      "coupon_status": "unused"
+     }
+    },
+    {
+     "kind": "event",
+     "event": "browse",
+     "window": {
+      "type": "calendar",
+      "unit": "week",
+      "offset": 0
+     },
+     "op": "exists",
+     "filters": {
+      "in_unused_coupon_scope": true
+     }
+    }
+   ]
+  },
+  "assumptions": [
+   "上个月按自然月算，即 2026 年 11 月整月",
+   "这周按自然周算，即本周一到现在",
+   "领了券没用指上个月领的券目前状态仍是未使用",
+   "看过券能用的商品指本周浏览过未使用券的适用商品"
+  ],
+  "clarify": null,
+  "tool_trace": [
+   {
+    "tool": "search_dictionary",
+    "args": {
+     "query": "未使用券 适用商品 浏览"
+    }
+   },
+   {
+    "tool": "search_dictionary",
+    "args": {
+     "query": "领券 coupon_receive 核销券 coupon_use"
+    }
+   },
+   {
+    "tool": "search_dictionary",
+    "args": {
+     "query": "in_unused_coupon_scope 未使用券适用商品"
+    }
+   },
+   {
+    "tool": "submit_rule",
+    "args": {
+     "rule": {
+      "logic": "and",
+      "conditions": [
+       {
+        "kind": "event",
+        "event": "coupon_receive",
+        "window": {
+         "type": "calendar",
+         "unit": "month",
+         "offset": -1
+        },
+        "op": "exists",
+        "filters": {
+         "coupon_status": "unused"
+        }
+       },
+       {
+        "kind": "event",
+        "event": "browse",
+        "window": {
+         "type": "calendar",
+         "unit": "week",
+         "offset": 0
+        },
+        "op": "exists",
+        "filters": {
+         "in_unused_coupon_scope": true
+        }
+       }
+      ]
+     },
+     "assumptions": [
+      "上个月按自然月算，即 2026 年 11 月整月",
+      "这周按自然周算，即本周一到现在",
+      "领了券没用指上个月领的券目前状态仍是未使用",
+      "看过券能用的商品指本周浏览过未使用券的适用商品"
+     ]
+    }
+   }
+  ],
+  "tokens": 8208,
+  "seconds": 3.7
+ },
+ "beauty|高价值会员里最近30天没来买过的": {
+  "status": "ok",
+  "source": "Agent",
+  "rule": {
+   "logic": "and",
+   "conditions": [
+    {
+     "kind": "term",
+     "term": "高价值"
+    },
+    {
+     "kind": "event",
+     "event": "purchase",
+     "window": {
+      "type": "rolling_days",
+      "days": 30
+     },
+     "op": "not_exists"
+    }
+   ]
+  },
+  "assumptions": [
+   "高价值按品牌定义：近 180 天消费金额排名前 20% 的会员",
+   "最近 30 天没来买过，指这 30 天内没有购买记录，从没买过的也算在内"
+  ],
+  "clarify": null,
+  "tool_trace": [
+   {
+    "tool": "get_metric_definition",
+    "args": {
+     "name": "高价值"
+    }
+   },
+   {
+    "tool": "submit_rule",
+    "args": {
+     "rule": {
+      "logic": "and",
+      "conditions": [
+       {
+        "kind": "term",
+        "term": "高价值"
+       },
+       {
+        "kind": "event",
+        "event": "purchase",
+        "window": {
+         "type": "rolling_days",
+         "days": 30
+        },
+        "op": "not_exists"
+       }
+      ]
+     },
+     "assumptions": [
+      "高价值按品牌定义：近 180 天消费金额排名前 20% 的会员",
+      "最近 30 天没来买过，指这 30 天内没有购买记录，从没买过的也算在内"
+     ]
+    }
+   }
+  ],
+  "tokens": 4217,
+  "seconds": 2.0
+ },
+ "beauty|去年买过、今年还没买的人，去掉员工": {
+  "status": "ok",
+  "source": "Agent",
+  "rule": {
+   "logic": "and",
+   "conditions": [
+    {
+     "event": "purchase",
+     "kind": "event",
+     "op": "exists",
+     "window": {
+      "offset": -1,
+      "type": "calendar",
+      "unit": "year"
+     }
+    },
+    {
+     "event": "purchase",
+     "kind": "event",
+     "op": "not_exists",
+     "window": {
+      "offset": 0,
+      "type": "calendar",
+      "unit": "year"
+     }
+    },
+    {
+     "field": "is_employee",
+     "kind": "attribute",
+     "op": "is_false"
+    }
+   ]
+  },
+  "assumptions": [
+   "去年按自然年算，即 2025 年 1 月 1 日到 12 月 31 日",
+   "今年按自然年算，即 2026 年 1 月 1 日到今天",
+   "去年买过指去年有过购买记录，今年还没买指今年没有任何购买记录",
+   "员工按会员资料里的员工标记排除"
+  ],
+  "clarify": null,
+  "tool_trace": [
+   {
+    "tool": "submit_rule",
+    "args": {
+     "rule": {
+      "logic": "and",
+      "conditions": [
+       {
+        "kind": "event",
+        "event": "purchase",
+        "window": {
+         "type": "calendar",
+         "unit": "year",
+         "offset": -1
+        },
+        "op": "exists"
+       },
+       {
+        "kind": "event",
+        "event": "purchase",
+        "window": {
+         "type": "calendar",
+         "unit": "year",
+         "offset": 0
+        },
+        "op": "not_exists"
+       },
+       {
+        "kind": "attribute",
+        "field": "is_employee",
+        "op": "=",
+        "value": true,
+        "negate": true
+       }
+      ]
+     },
+     "assumptions": [
+      "去年按自然年算，即 2025 年 1 月 1 日到 12 月 31 日",
+      "今年按自然年算，即 2026 年 1 月 1 日到今天",
+      "去年买过指去年有过购买记录，今年还没买指今年没有任何购买记录",
+      "员工按会员资料里的员工标记排除"
+     ]
+    }
+   },
+   {
+    "tool": "submit_rule",
+    "args": {
+     "rule": {
+      "logic": "and",
+      "conditions": [
+       {
+        "event": "purchase",
+        "kind": "event",
+        "op": "exists",
+        "window": {
+         "offset": -1,
+         "type": "calendar",
+         "unit": "year"
+        }
+       },
+       {
+        "event": "purchase",
+        "kind": "event",
+        "op": "not_exists",
+        "window": {
+         "offset": 0,
+         "type": "calendar",
+         "unit": "year"
+        }
+       },
+       {
+        "field": "is_employee",
+        "kind": "attribute",
+        "op": "is_false"
+       }
+      ]
+     },
+     "assumptions": [
+      "去年按自然年算，即 2025 年 1 月 1 日到 12 月 31 日",
+      "今年按自然年算，即 2026 年 1 月 1 日到今天",
+      "去年买过指去年有过购买记录，今年还没买指今年没有任何购买记录",
+      "员工按会员资料里的员工标记排除"
+     ]
+    }
+   }
+  ],
+  "tokens": 4735,
+  "seconds": 3.0
+ },
+ "beauty|近90天看过面霜，但近一年没买过面霜的人": {
+  "status": "ok",
+  "source": "Agent",
+  "rule": {
+   "logic": "and",
+   "conditions": [
+    {
+     "kind": "event",
+     "event": "browse",
+     "window": {
+      "type": "rolling_days",
+      "days": 90
+     },
+     "op": "exists",
+     "filters": {
+      "category": "面霜"
+     }
+    },
+    {
+     "kind": "event",
+     "event": "purchase",
+     "window": {
+      "type": "rolling_days",
+      "days": 365
+     },
+     "op": "not_exists",
+     "filters": {
+      "category": "面霜"
+     }
+    }
+   ]
+  },
+  "assumptions": [
+   "近90天按滚动90天算，看过面霜指浏览过面霜品类的商品",
+   "近一年按滚动365天算，没买过面霜指这一年里没有面霜品类的购买记录（从没买过面霜的也算在内）"
+  ],
+  "clarify": null,
+  "tool_trace": [
+   {
+    "tool": "search_dictionary",
+    "args": {
+     "query": "浏览商品 事件 品类筛选"
+    }
+   },
+   {
+    "tool": "search_dictionary",
+    "args": {
+     "query": "购买 事件 品类筛选"
+    }
+   },
+   {
+    "tool": "submit_rule",
+    "args": {
+     "rule": {
+      "logic": "and",
+      "conditions": [
+       {
+        "kind": "event",
+        "event": "browse",
+        "window": {
+         "type": "rolling_days",
+         "days": 90
+        },
+        "op": "exists",
+        "filters": {
+         "category": "面霜"
+        }
+       },
+       {
+        "kind": "event",
+        "event": "purchase",
+        "window": {
+         "type": "rolling_days",
+         "days": 365
+        },
+        "op": "not_exists",
+        "filters": {
+         "category": "面霜"
+        }
+       }
+      ]
+     },
+     "assumptions": [
+      "近90天按滚动90天算，看过面霜指浏览过面霜品类的商品",
+      "近一年按滚动365天算，没买过面霜指这一年里没有面霜品类的购买记录（从没买过面霜的也算在内）"
+     ]
+    }
+   }
+  ],
+  "tokens": 5017,
+  "seconds": 2.2
+ },
+ "beauty|忠实客户有哪些": {
+  "status": "clarify",
+  "source": "Agent",
+  "rule": null,
+  "assumptions": [],
+  "clarify": {
+   "question": "“忠实客户”在本品牌没有定义，想按哪种算法来圈？",
+   "options": [
+    "近一年购买次数 ≥ 3 次",
+    "近一年消费金额 ≥ 1000 元",
+    "近一年购买次数 ≥ 3 次且近 90 天内有购买"
+   ]
+  },
+  "tool_trace": [
+   {
+    "tool": "search_dictionary",
+    "args": {
+     "query": "忠实客户"
+    }
+   },
+   {
+    "tool": "get_metric_definition",
+    "args": {
+     "name": "忠实"
+    }
+   },
+   {
+    "tool": "ask_clarification",
+    "args": {
+     "question": "“忠实客户”在本品牌没有定义，想按哪种算法来圈？",
+     "options": [
+      "近一年购买次数 ≥ 3 次",
+      "近一年消费金额 ≥ 1000 元",
+      "近一年购买次数 ≥ 3 次且近 90 天内有购买"
+     ]
+    }
+   }
+  ],
+  "tokens": 4346,
+  "seconds": 1.8
+ },
+ "beauty|最近买过面霜的人": {
+  "status": "clarify",
+  "source": "Agent",
+  "rule": null,
+  "assumptions": [],
+  "clarify": {
+   "question": "“最近买过面霜的人”里的“最近”想按多长时间算？",
+   "options": [
+    "最近 7 天",
+    "最近 30 天",
+    "最近 90 天"
+   ]
+  },
+  "tool_trace": [
+   {
+    "tool": "ask_clarification",
+    "args": {
+     "question": "“最近买过面霜的人”里的“最近”想按多长时间算？",
+     "options": [
+      "最近 7 天",
+      "最近 30 天",
+      "最近 90 天"
+     ]
+    }
+   }
+  ],
+  "tokens": 2045,
+  "seconds": 0.7
+ },
+ "apparel|高价值客户里今年还没买过的": {
+  "status": "ok",
+  "source": "Agent",
+  "rule": {
+   "logic": "and",
+   "conditions": [
+    {
+     "kind": "term",
+     "term": "高价值"
+    },
+    {
+     "kind": "event",
+     "event": "purchase",
+     "window": {
+      "type": "calendar",
+      "unit": "year",
+      "offset": 0
+     },
+     "op": "not_exists"
+    }
+   ]
+  },
+  "assumptions": [
+   "高价值按本品牌定义：会员等级为金卡或黑卡",
+   "今年按自然年算，即 2026 年 1 月 1 日到今天",
+   "今年没买过指今年内没有任何购买记录，从没买过的人也算在内"
+  ],
+  "clarify": null,
+  "tool_trace": [
+   {
+    "tool": "get_metric_definition",
+    "args": {
+     "name": "高价值"
+    }
+   },
+   {
+    "tool": "search_dictionary",
+    "args": {
+     "query": "购买 事件 purchase"
+    }
+   },
+   {
+    "tool": "submit_rule",
+    "args": {
+     "rule": {
+      "logic": "and",
+      "conditions": [
+       {
+        "kind": "term",
+        "term": "高价值"
+       },
+       {
+        "kind": "event",
+        "event": "purchase",
+        "window": {
+         "type": "calendar",
+         "unit": "year",
+         "offset": 0
+        },
+        "op": "not_exists"
+       }
+      ]
+     },
+     "assumptions": [
+      "高价值按本品牌定义：会员等级为金卡或黑卡",
+      "今年按自然年算，即 2026 年 1 月 1 日到今天",
+      "今年没买过指今年内没有任何购买记录，从没买过的人也算在内"
+     ]
+    }
+   }
+  ],
+  "tokens": 4666,
+  "seconds": 1.9
+ },
+ "apparel|最近7天加购了外套但没买外套的人": {
+  "status": "ok",
+  "source": "Agent",
+  "rule": {
+   "logic": "and",
+   "conditions": [
+    {
+     "event": "add_cart",
+     "filters": {
+      "category": [
+       "外套"
+      ]
+     },
+     "kind": "event",
+     "op": "exists",
+     "window": {
+      "days": 7,
+      "type": "rolling_days"
+     }
+    },
+    {
+     "event": "purchase",
+     "filters": {
+      "category": [
+       "外套"
+      ]
+     },
+     "kind": "event",
+     "op": "not_exists",
+     "window": {
+      "days": 7,
+      "type": "rolling_days"
+     }
+    }
+   ]
+  },
+  "assumptions": [
+   "最近7天按滚动7天算，即从今天往前推7天",
+   "加购和没买都只看外套这个品类",
+   "没买外套指最近7天里没有外套品类的购买记录"
+  ],
+  "clarify": null,
+  "tool_trace": [
+   {
+    "tool": "submit_rule",
+    "args": {
+     "rule": {
+      "logic": "and",
+      "conditions": [
+       {
+        "kind": "event",
+        "event": "add_cart",
+        "window": {
+         "type": "rolling_days",
+         "days": 7
+        },
+        "op": "exists",
+        "filters": {
+         "category": [
+          "外套"
+         ]
+        }
+       },
+       {
+        "kind": "event",
+        "event": "purchase",
+        "window": {
+         "type": "rolling_days",
+         "days": 7
+        },
+        "op": "not_exists",
+        "filters": {
+         "category": [
+          "外套"
+         ]
+        },
+        "negate": true
+       }
+      ]
+     },
+     "assumptions": [
+      "最近7天按滚动7天算，即从今天往前推7天",
+      "加购和没买都只看外套这个品类",
+      "没买外套指最近7天里没有外套品类的购买记录"
+     ]
+    }
+   },
+   {
+    "tool": "submit_rule",
+    "args": {
+     "rule": {
+      "logic": "and",
+      "conditions": [
+       {
+        "event": "add_cart",
+        "filters": {
+         "category": [
+          "外套"
+         ]
+        },
+        "kind": "event",
+        "op": "exists",
+        "window": {
+         "days": 7,
+         "type": "rolling_days"
+        }
+       },
+       {
+        "event": "purchase",
+        "filters": {
+         "category": [
+          "外套"
+         ]
+        },
+        "kind": "event",
+        "op": "not_exists",
+        "window": {
+         "days": 7,
+         "type": "rolling_days"
+        }
+       }
+      ]
+     },
+     "assumptions": [
+      "最近7天按滚动7天算，即从今天往前推7天",
+      "加购和没买都只看外套这个品类",
+      "没买外套指最近7天里没有外套品类的购买记录"
+     ]
+    }
+   }
+  ],
+  "tokens": 4599,
+  "seconds": 2.5
+ },
+ "apparel|去年消费超过2000、今年消费不到500的会员": {
+  "status": "ok",
+  "source": "Agent",
+  "rule": {
+   "logic": "and",
+   "conditions": [
+    {
+     "kind": "metric",
+     "metric": "spend_amount",
+     "window": {
+      "type": "calendar",
+      "unit": "year",
+      "offset": -1
+     },
+     "op": ">",
+     "value": 2000
+    },
+    {
+     "kind": "metric",
+     "metric": "spend_amount",
+     "window": {
+      "type": "calendar",
+      "unit": "year",
+      "offset": 0
+     },
+     "op": "<",
+     "value": 500
+    }
+   ]
+  },
+  "assumptions": [
+   "去年按自然年算，即 2025 年 1 月 1 日到 12 月 31 日",
+   "今年按自然年算，即 2026 年 1 月 1 日到今天",
+   "消费金额按实付金额减退款再减运费的口径",
+   "“超过 2000”不含 2000，“不到 500”不含 500"
+  ],
+  "clarify": null,
+  "tool_trace": [
+   {
+    "tool": "get_metric_definition",
+    "args": {
+     "name": "消费金额"
+    }
+   },
+   {
+    "tool": "search_dictionary",
+    "args": {
+     "query": "消费金额 指标 口径"
+    }
+   },
+   {
+    "tool": "submit_rule",
+    "args": {
+     "rule": {
+      "logic": "and",
+      "conditions": [
+       {
+        "kind": "metric",
+        "metric": "spend_amount",
+        "window": {
+         "type": "calendar",
+         "unit": "year",
+         "offset": -1
+        },
+        "op": ">",
+        "value": 2000
+       },
+       {
+        "kind": "metric",
+        "metric": "spend_amount",
+        "window": {
+         "type": "calendar",
+         "unit": "year",
+         "offset": 0
+        },
+        "op": "<",
+        "value": 500
+       }
+      ]
+     },
+     "assumptions": [
+      "去年按自然年算，即 2025 年 1 月 1 日到 12 月 31 日",
+      "今年按自然年算，即 2026 年 1 月 1 日到今天",
+      "消费金额按实付金额减退款再减运费的口径",
+      "“超过 2000”不含 2000，“不到 500”不含 500"
+     ]
+    }
+   }
+  ],
+  "tokens": 4760,
+  "seconds": 2.1
+ },
+ "apparel|沉睡会员，排除员工": {
+  "status": "ok",
+  "source": "Agent",
+  "rule": {
+   "logic": "and",
+   "conditions": [
+    {
+     "kind": "term",
+     "term": "沉睡"
+    },
+    {
+     "kind": "attribute",
+     "field": "is_employee",
+     "op": "is_true",
+     "negate": true
+    }
+   ]
+  },
+  "assumptions": [
+   "“沉睡”按本品牌定义：距上次购买超过 225 天。",
+   "排除员工：把标记为员工的会员去掉。"
+  ],
+  "clarify": null,
+  "tool_trace": [
+   {
+    "tool": "get_metric_definition",
+    "args": {
+     "name": "沉睡"
+    }
+   },
+   {
+    "tool": "submit_rule",
+    "args": {
+     "rule": {
+      "logic": "and",
+      "conditions": [
+       {
+        "kind": "term",
+        "term": "沉睡"
+       },
+       {
+        "kind": "attribute",
+        "field": "is_employee",
+        "op": "=",
+        "value": true,
+        "negate": true
+       }
+      ]
+     },
+     "assumptions": [
+      "“沉睡”按本品牌定义：距上次购买超过 225 天。",
+      "排除员工：把标记为员工的会员去掉。"
+     ]
+    }
+   },
+   {
+    "tool": "submit_rule",
+    "args": {
+     "rule": {
+      "logic": "and",
+      "conditions": [
+       {
+        "kind": "term",
+        "term": "沉睡"
+       },
+       {
+        "kind": "attribute",
+        "field": "is_employee",
+        "op": "is_true",
+        "negate": true
+       }
+      ]
+     },
+     "assumptions": [
+      "“沉睡”按本品牌定义：距上次购买超过 225 天。",
+      "排除员工：把标记为员工的会员去掉。"
+     ]
+    }
+   }
+  ],
+  "tokens": 6548,
+  "seconds": 2.8
+ },
+ "apparel|帮我找优质会员": {
+  "status": "clarify",
+  "source": "Agent",
+  "rule": null,
+  "assumptions": [],
+  "clarify": {
+   "question": "“优质会员”在本品牌没有定义，你想按哪种口径来圈？",
+   "options": [
+    "按会员等级：金卡或黑卡（即本品牌的“高价值”）",
+    "按消费金额：近一年消费金额排名前 20%",
+    "按购买次数：近一年购买 3 次及以上",
+    "按客单价：近一年客单价 500 元及以上"
+   ]
+  },
+  "tool_trace": [
+   {
+    "tool": "search_dictionary",
+    "args": {
+     "query": "优质会员"
+    }
+   },
+   {
+    "tool": "search_dictionary",
+    "args": {
+     "query": "高价值 沉睡 新客 业务说法定义"
+    }
+   },
+   {
+    "tool": "ask_clarification",
+    "args": {
+     "question": "“优质会员”在本品牌没有定义，你想按哪种口径来圈？",
+     "options": [
+      "按会员等级：金卡或黑卡（即本品牌的“高价值”）",
+      "按消费金额：近一年消费金额排名前 20%",
+      "按购买次数：近一年购买 3 次及以上",
+      "按客单价：近一年客单价 500 元及以上"
+     ]
+    }
+   }
+  ],
+  "tokens": 4692,
+  "seconds": 1.9
+ },
+ "apparel|职业是教师的会员": {
+  "status": "clarify",
+  "source": "Agent",
+  "rule": null,
+  "assumptions": [],
+  "clarify": {
+   "question": "会员资料里没有“职业”这个字段，无法按教师筛选。请问您想用哪个可用的条件来近似圈人？",
+   "options": [
+    "改用其他可用条件（如所在城市、会员等级、注册渠道）",
+    "先不圈人，我换个说法"
+   ],
+   "unsupported": true
+  },
+  "tool_trace": [
+   {
+    "tool": "ask_clarification",
+    "args": {
+     "question": "会员资料里没有“职业”这个字段，无法按教师筛选。请问您想用哪个可用的条件来近似圈人？",
+     "options": [
+      "改用其他可用条件（如所在城市、会员等级、注册渠道）",
+      "先不圈人，我换个说法"
+     ],
+     "unsupported": true
+    }
+   }
+  ],
+  "tokens": 2072,
+  "seconds": 1.1
+ }
+}

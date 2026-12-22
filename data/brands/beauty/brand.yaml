@@ -1,0 +1,36 @@
+brand: 青禾美妆（虚构）
+db: beauty.db
+version: v3   # 口径版本，改动见 changelog
+changelog:
+  - {version: v1, date: 2026-11-02, change: 初版口径}
+  - {version: v2, date: 2026-11-20, change: 消费金额改为扣除退款}
+  - {version: v3, date: 2026-12-01, change: “高价值”改为近 180 天消费前 20%}
+
+extra_attributes:
+  skin_type: {label: 肤质, type: enum, values: [干性, 油性, 混合性, 敏感性], column: extra_attr, json_key: skin_type}
+
+categories: [洁面, 精华, 面霜, 防晒, 彩妆]
+series: [净澈, 氨基酸, 修护, 焕亮, 保湿, 清透, 唇釉, 粉底]
+coupons: {C01: 满300减50, C02: 满199减20, C03: 面霜专享券}
+
+# 有效订单：哪些订单算数
+valid_order:
+  description: 排除已取消的订单；已付款和已签收都算
+  where: "status != 'cancelled'"
+metric_sql:
+  spend_amount:    {sql: "SUM(amount_paid - refund_amount)", description: 实付金额减退款；换货的退回和新购正负抵消}
+  refund_amount:   {sql: "SUM(refund_amount)", description: 退款金额合计}
+  order_count:     {sql: "COUNT(DISTINCT CASE WHEN sale_type='normal' AND amount_paid - refund_amount > 0 THEN main_order_id END)", description: 按主订单号去重，拆单算一次，换货不算新购买，全额退款的不算}
+  avg_order_value: {sql: "SUM(amount_paid - refund_amount) * 1.0 / NULLIF(COUNT(DISTINCT CASE WHEN sale_type='normal' AND amount_paid - refund_amount > 0 THEN main_order_id END), 0)", description: 消费金额除以购买次数}
+
+# 业务说法 → 本品牌的定义（同一句话，不同品牌算法不同）
+terms:
+  高价值:
+    description: 近 180 天消费金额排名前 20%
+    rule: {kind: metric, metric: spend_amount, window: {type: rolling_days, days: 180}, op: top_pct, value: 20}
+  沉睡:
+    description: 距上次购买超过 165 天（复购间隔中位数约 110 天的 1.5 倍）
+    rule: {kind: metric, metric: days_since_last_purchase, op: ">", value: 165}
+  新客:
+    description: 最近 30 天注册
+    rule: {kind: attribute, field: register_date, op: within, window: {type: rolling_days, days: 30}}
