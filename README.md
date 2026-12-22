@@ -4,7 +4,7 @@
 
 > 这是公开复刻版。这个能力是我实习期间在一家营销云 SaaS 公司孵化、在 3 家品牌客户灰度上线的。公司代码和客户数据不能带出来，所以离职后按同样的设计，用两个虚构品牌重做了一遍。数据全部虚构，测试题也重新写过，所以这里的分数和公司内部的不完全一样。
 
-**在线 Demo：** [待部署]　·　**技术栈：** Python、LangGraph、DeepSeek / 通义千问（OpenAI 兼容接口）、SQLite、Streamlit
+**在线 Demo：** https://ai-segment-agent.streamlit.app　·　**技术栈：** Python、LangGraph、DeepSeek / 通义千问（OpenAI 兼容接口）、SQLite、Streamlit
 
 ---
 
@@ -160,7 +160,7 @@ app/
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python data/generate.py                 # 生成测试库
+python data/generate.py                 # 可选：按固定种子重新生成测试库（仓库里已带）
 echo "LLM_API_KEY=你的Key" > .env       # 默认 DeepSeek；用通义千问时另设 LLM_BASE_URL 和 LLM_MODEL
 streamlit run app/streamlit_app.py      # 打开网页
 python -m eval.run_eval                 # 跑 v1–v4 全部评测

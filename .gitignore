@@ -4,5 +4,4 @@ __pycache__/
 *.pyc
 .streamlit/secrets.toml
 logs/*.jsonl
-data/*.db
 .DS_Store

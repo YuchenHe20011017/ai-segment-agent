@@ -22,14 +22,9 @@ sys.path.insert(0, str(ROOT))
 
 from agent.rules import BRANDS, compile_rule, explain, load_catalog, run_rule, validate  # noqa: E402
 
-# 部署环境里没有数据库时，按固定种子现场生成（1 秒内，结果与本地一致）
-if not all((ROOT / "data" / f"{b}.db").exists() for b in BRANDS):
-    import subprocess
-    subprocess.run([sys.executable, str(ROOT / "data" / "generate.py")], check=True)
-
 APP = ROOT / "app"
 LOGS = ROOT / "logs"
-LOGS.mkdir(exist_ok=True)
+LOGS.mkdir(exist_ok=True) if os.access(ROOT, os.W_OK) else None
 SESSION_LIMIT = 15  # 每个访问者最多调用大模型的次数
 
 st.set_page_config(page_title="AI 起草 · 人群圈选", layout="wide")
@@ -102,8 +97,11 @@ with st.sidebar:
 def log(entry: dict):
     entry = {"time": datetime.now().strftime("%Y-%m-%d %H:%M"), "brand": ss.brand, **entry}
     ss.session_logs.append(entry)
-    with open(LOGS / "requests.jsonl", "a", encoding="utf-8") as f:
-        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    try:
+        with open(LOGS / "requests.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    except OSError:
+        pass
 
 
 def run_draft(query: str, dialog: list | None = None):
