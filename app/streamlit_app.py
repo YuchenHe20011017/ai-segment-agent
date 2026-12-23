@@ -54,6 +54,7 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 # ---------------------------------------------------------------- 公共
 @st.cache_resource
 def catalog(brand: str):
+    """品牌字典和口径（改了 brand.yaml 需重启应用才生效）。"""
     return load_catalog(brand)
 
 
