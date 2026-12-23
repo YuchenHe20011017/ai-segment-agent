@@ -69,12 +69,12 @@ def build_demo_logs():
         elif r < 0.9:
             outcome, n_changes = "改多处后保存", rnd.randint(2, 4)
         else:
-            outcome, n_changes = "放弃，转手工", 0
+            outcome, n_changes = "放弃，转手动", 0
         base = rnd.lognormvariate(1.9, 0.55) + n_changes * 1.8 + (1.5 if clarified else 0)
         rows.append({"time": t.strftime("%Y-%m-%d %H:%M"), "brand": brand, "source": src, "clarified": clarified,
                      "complex": complex_q, "outcome": outcome,
                      "changes": rnd.sample(change_types, min(n_changes, len(change_types))),
-                     "minutes": round(base, 1) if outcome != "放弃，转手工" else None})
+                     "minutes": round(base, 1) if outcome != "放弃，转手动" else None})
     # 对照：灰度前 4 周手工拼条件的配置耗时
     for i in range(420):
         t = start - timedelta(days=28) + timedelta(minutes=rnd.randint(0, 28 * 24 * 60))

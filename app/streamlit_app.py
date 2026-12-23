@@ -1,4 +1,4 @@
-"""AI 人群圈选助手：营销云人群圈选页面里的“AI 起草”。
+"""AI 人群圈选助手：商家后台人群圈选页面里的“AI 起草”。
 
 运行：streamlit run app/streamlit_app.py
 """
@@ -86,7 +86,7 @@ ss.setdefault("session_logs", [])
 
 BRAND_NAMES = {b: catalog(b).brand["brand"] for b in BRANDS}
 with st.sidebar:
-    st.markdown("### 营销云")
+    st.markdown("### 商家后台 · 人群运营")
     ss.brand = st.selectbox("品牌", BRANDS, format_func=lambda b: BRAND_NAMES[b], index=BRANDS.index(ss.brand))
     st.caption("两个品牌的字段相同，口径不同。比如“高价值”：美妆按近 180 天消费前 20%，服饰按金卡和黑卡。")
 
@@ -147,18 +147,18 @@ def page_segment():
     st.markdown(f"## 人群圈选 <span class='tag grey'>{BRAND_NAMES[ss.brand]}</span>", unsafe_allow_html=True)
     if ss.get("flash"):
         st.success(ss.pop("flash"))
-    st.markdown("<div class='note'>个人复刻演示版：实习期间做的项目，离职后按同样的设计重做。品牌和会员数据均为模拟，不是当时线上系统的真实数据。</div>", unsafe_allow_html=True)
+    st.markdown("<div class='note'>个人复刻演示版：实习期间做的项目，离职后按同样的设计重做。品牌和用户数据均为模拟，不是当时线上系统的真实数据。</div>", unsafe_allow_html=True)
     left, main = st.columns([1, 3.6], gap="medium")
 
     with left:
-        st.markdown("**已保存的人群**")
-        preset = {"beauty": ["本月生日会员", "沉睡会员", "高价值会员"], "apparel": ["新客", "高价值会员", "上周加购未下单"]}[ss.brand]
+        st.markdown("**我的人群包**")
+        preset = {"beauty": ["本月生日用户", "沉睡用户", "高价值用户"], "apparel": ["新客", "高价值用户", "上周加购未下单"]}[ss.brand]
         for n in preset:
             st.markdown(f"<div class='small'>· {n}</div>", unsafe_allow_html=True)
         for item in ss.saved[ss.brand]:
             st.markdown(f"<div class='small'>· {item['name']} <span class='tag'>AI 起草</span></div>", unsafe_allow_html=True)
         st.markdown("&nbsp;")
-        st.caption("模型只看字段说明和口径，看不到会员数据；人数和样例在品牌自己的库里算。")
+        st.caption("模型只看标签说明和指标口径，拿不到用户明细；人数和样例在品牌自己的数据里计算。")
 
     with main:
         st.markdown("#### AI 起草")
@@ -177,25 +177,25 @@ def page_segment():
         if not res or ss.get("result_brand") != ss.brand:
             return
         st.divider()
-        st.markdown(f"<b>运营说：</b>{ss.query}", unsafe_allow_html=True)
+        st.markdown(f"<b>需求：</b>{ss.query}", unsafe_allow_html=True)
         src = res.get("source") or ""
-        tags = f"<span class='tag'>{'模板' if src.startswith('模板') else 'Agent'}</span>"
+        tags = f"<span class='tag'>{'人群模板' if src.startswith('模板') else 'Agent'}</span>"
         if res.get("seconds") is not None:
             tags += f"<span class='tag grey'>{res['seconds']} 秒</span>"
         st.markdown(tags + (f"<span class='small'>{src}</span>" if src.startswith("模板") else ""), unsafe_allow_html=True)
 
         if res.get("status") == "clarify":
             cl = res["clarify"] or {}
-            st.markdown("#### 需要你确认一下")
+            st.markdown("#### 需求澄清")
             if cl.get("unsupported"):
-                st.markdown("<span class='tag grey'>字典里没有需要的字段</span>", unsafe_allow_html=True)
+                st.markdown("<span class='tag grey'>标签体系里没有对应的标签</span>", unsafe_allow_html=True)
             st.write(cl.get("question", ""))
             opts = cl.get("options") or []
             ocols = st.columns(max(1, min(len(opts), 2)))
             for i, o in enumerate(opts):
                 if ocols[i % len(ocols)].button(o, key=f"opt{i}", use_container_width=True):
                     if cl.get("fallback"):
-                        st.info("已转为手工配置：请在规则编辑器中从模板开始。")
+                        st.info("已转为手动圈选：可以从人群模板开始配置。")
                     else:
                         run_draft(ss.query, dialog=ss.dialog + [{"role": "assistant", "content": cl.get("question", "")},
                                                                {"role": "user", "content": o}])
@@ -217,7 +217,7 @@ def page_segment():
 def render_rule_editor(cat):
     rule = ss.rule
     errs = validate(rule, cat)
-    st.markdown("#### 规则编辑器")
+    st.markdown("#### 圈选条件")
     logic = st.radio("条件之间", ["and", "or"], index=0 if rule.get("logic", "and") == "and" else 1, horizontal=True,
                      format_func=lambda x: "满足全部（且）" if x == "and" else "满足任一（或）", key=f"logic_{id(rule)}")
     if logic != rule.get("logic", "and"):
@@ -237,7 +237,7 @@ def render_rule_editor(cat):
             a, b = st.columns([5, 1], vertical_alignment="center")
             html = ""
             for it in items:
-                basis = f"<div class='basis'>依据：{it['basis']}</div>" if it.get("basis") else ""
+                basis = f"<div class='basis'>口径：{it['basis']}</div>" if it.get("basis") else ""
                 html += f"<div class='cond d{it['depth']}'><b>{it['text']}</b>{basis}</div>"
             a.markdown(html, unsafe_allow_html=True)
             if b.button("删除", key=f"del{i}_{len(rule['conditions'])}", help="删除这个条件", use_container_width=True):
@@ -245,11 +245,11 @@ def render_rule_editor(cat):
                 st.rerun()
 
     if ss.result.get("assumptions"):
-        with st.expander("AI 的理解（时间、口径怎么算的）", expanded=True):
+        with st.expander("AI 的理解（时间范围和口径）", expanded=True):
             for a in ss.result["assumptions"]:
                 st.markdown(f"- {a}")
 
-    with st.expander("直接编辑规则（JSON）"):
+    with st.expander("编辑圈选规则（JSON）"):
         txt = st.text_area("规则", json.dumps(rule, ensure_ascii=False, indent=1), height=220, label_visibility="collapsed")
         if st.button("应用修改"):
             try:
@@ -263,15 +263,15 @@ def render_rule_editor(cat):
     ids = run_rule(rule, cat)
     c1, c2 = st.columns([1, 2.4])
     with c1:
-        st.markdown(f"<div class='small'>预估人数</div><div class='big'>{len(ids):,}</div>", unsafe_allow_html=True)
-        st.caption(f"占全部会员 {len(ids) / total_members(cat.key):.1%}")
+        st.markdown(f"<div class='small'>预估覆盖人数</div><div class='big'>{len(ids):,}</div>", unsafe_allow_html=True)
+        st.caption(f"占全部用户 {len(ids) / total_members(cat.key):.1%}")
         if ss.result.get("warning") or not ids:
-            st.warning("圈出 0 人。可能有条件互相矛盾，请检查依据里的口径。")
+            st.warning("覆盖 0 人。可能有条件互相矛盾，请检查各条件的口径。")
     with c2:
-        st.markdown("<div class='small'>样例会员（随机 5 位，编号已脱敏）</div>", unsafe_allow_html=True)
+        st.markdown("<div class='small'>样例用户（随机 5 位，ID 已脱敏）</div>", unsafe_allow_html=True)
         st.dataframe(sample_members(cat, ids), hide_index=True, use_container_width=True)
 
-    with st.expander("程序生成的 SQL（口径由程序套用，不是模型写的）"):
+    with st.expander("取数 SQL（口径由程序套用，不是模型写的）"):
         st.code(compile_rule(rule, cat), language="sql")
     if ss.result.get("tool_trace"):
         with st.expander("Agent 调用了哪些工具"):
@@ -281,8 +281,8 @@ def render_rule_editor(cat):
     n_changes = count_changes(ss.original_rule, rule)
     st.markdown("&nbsp;")
     s1, s2, s3 = st.columns([2.2, 1, 1])
-    name = s1.text_input("人群名称", value=ss.query[:20], label_visibility="collapsed")
-    if s2.button("保存人群", type="primary", use_container_width=True):
+    name = s1.text_input("人群包名称", value=ss.query[:20], label_visibility="collapsed")
+    if s2.button("保存为人群包", type="primary", use_container_width=True):
         outcome = "直接保存" if n_changes == 0 else ("改 1 处后保存" if n_changes == 1 else "改多处后保存")
         ss.saved[ss.brand].append({"name": name, "rule": rule, "count": len(ids)})
         log({"event": "save", "query": ss.query, "outcome": outcome, "changes": n_changes, "count": len(ids)})
@@ -312,8 +312,8 @@ def sample_members(cat, ids: set) -> pd.DataFrame:
          f"FROM members m WHERE member_id IN ({','.join('?' * len(pick))})")
     with cat.connect() as con:
         rows = con.execute(q, pick).fetchall()
-    df = pd.DataFrame(rows, columns=["会员", "城市", "等级", "注册渠道", "最近购买"])
-    df["会员"] = df["会员"].str[:2] + "***" + df["会员"].str[-1:]
+    df = pd.DataFrame(rows, columns=["用户ID", "城市", "会员等级", "注册渠道", "最近购买"])
+    df["用户ID"] = df["用户ID"].str[:2] + "***" + df["用户ID"].str[-1:]
     return df
 
 
@@ -321,10 +321,10 @@ def sample_members(cat, ids: set) -> pd.DataFrame:
 def page_metrics():
     cat = catalog(ss.brand)
     b = cat.brand
-    st.markdown(f"## 字典和口径 <span class='tag grey'>{b['brand']} · 口径版本 {b['version']}</span>", unsafe_allow_html=True)
+    st.markdown(f"## 标签与口径 <span class='tag grey'>{b['brand']} · 口径版本 {b['version']}</span>", unsafe_allow_html=True)
     st.caption("每个品牌一套口径。AI 起草时按意思检索这里的内容；规则转 SQL 时由程序套用，所以同一个指标只有一种算法。")
-    st.markdown("#### 业务说法")
-    st.table(pd.DataFrame([{"说法": k, "本品牌定义": v["description"]} for k, v in b["terms"].items()]).set_index("说法"))
+    st.markdown("#### 常用人群定义")
+    st.table(pd.DataFrame([{"人群": k, "本品牌定义": v["description"]} for k, v in b["terms"].items()]).set_index("人群"))
     st.markdown("#### 指标口径")
     st.markdown(f"<div class='note'>有效订单：{b['valid_order']['description']}</div>", unsafe_allow_html=True)
     rows = [{"指标": f"{cat.metrics[k]['label']}（{k}）", "口径": v["description"]} for k, v in b["metric_sql"].items()]
@@ -333,18 +333,18 @@ def page_metrics():
     st.markdown("#### 口径版本记录")
     st.dataframe(pd.DataFrame(b["changelog"]).rename(columns={"version": "版本", "date": "日期", "change": "改动"}),
                  hide_index=True, use_container_width=True)
-    st.markdown("#### 标签字典")
-    rows = [{"字段": k, "名称": v["label"], "类型": v["type"], "可选值": "、".join(map(str, v.get("values", []))), "说明": v.get("note", "")}
+    st.markdown("#### 标签体系")
+    rows = [{"标签": k, "名称": v["label"], "类型": v["type"], "可选值": "、".join(map(str, v.get("values", []))), "说明": v.get("note", "")}
             for k, v in cat.attributes.items()]
     st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
-    with st.expander("模型实际看到的说明（不含任何会员数据）"):
+    with st.expander("模型实际看到的说明（不含任何用户数据）"):
         st.code(cat.describe(), language="text")
 
 
 # ---------------------------------------------------------------- 页面：使用日志
 def page_logs():
     st.markdown("## 使用日志")
-    st.caption("每次起草、保存、放弃都会记录：用了模板还是 Agent、是否追问、运营改了几处。运营改过的规则每周审一次，合格的补进测试集。")
+    st.caption("每次起草、保存、放弃都会记录：命中人群模板还是走 Agent、是否澄清、运营改了几处。运营改过的规则每周审一次，合格的补进测试集。")
     st.markdown("#### 本次访问")
     if ss.session_logs:
         st.dataframe(pd.DataFrame(ss.session_logs), hide_index=True, use_container_width=True)
@@ -356,7 +356,7 @@ def page_logs():
     if not df.empty:
         df["brand"] = df["brand"].map(BRAND_NAMES)
         df["changes"] = df["changes"].map(lambda x: "、".join(x) if x else "")
-        st.dataframe(df.rename(columns={"time": "时间", "brand": "品牌", "source": "来源", "clarified": "追问过", "complex": "复杂需求",
+        st.dataframe(df.rename(columns={"time": "时间", "brand": "品牌", "source": "来源", "clarified": "澄清过", "complex": "复杂需求",
                                         "outcome": "结果", "changes": "改了什么", "minutes": "耗时（分钟）"}),
                      hide_index=True, use_container_width=True, height=380)
 
@@ -371,14 +371,14 @@ def page_effect():
     adopted = [r for r in ai if r["outcome"] in ("直接保存", "改 1 处后保存")]
     c = st.columns(4)
     c[0].metric("采纳率", f"{len(adopted) / len(ai):.0%}", help="生成后直接保存，或只改 1 个条件就保存")
-    c[1].metric("配置耗时中位数", f"{median(r['minutes'] for r in ai if r['minutes']):.0f} 分钟",
-                help="从点开“AI 起草”到保存；对比手工拼条件的同类人群")
-    c[1].caption(f"手工拼条件：{median(r['minutes'] for r in man):.0f} 分钟")
-    c[2].metric("走模板的比例", f"{sum(r['source'] == 'template' for r in ai) / len(ai):.0%}")
-    c[3].metric("追问过的比例", f"{sum(r.get('clarified', False) for r in ai) / len(ai):.0%}")
+    c[1].metric("圈选耗时中位数", f"{median(r['minutes'] for r in ai if r['minutes']):.0f} 分钟",
+                help="从点开“AI 起草”到保存；对比手动圈选的同类人群")
+    c[1].caption(f"手动圈选：{median(r['minutes'] for r in man):.0f} 分钟")
+    c[2].metric("命中模板比例", f"{sum(r['source'] == 'template' for r in ai) / len(ai):.0%}")
+    c[3].metric("触发澄清比例", f"{sum(r.get('clarified', False) for r in ai) / len(ai):.0%}")
     st.markdown("#### 结果分布")
     oc = Counter(r["outcome"] for r in ai)
-    st.bar_chart(pd.DataFrame({"次数": oc}).reindex(["直接保存", "改 1 处后保存", "改多处后保存", "放弃，转手工"]), horizontal=True, color="#1f7a4d", sort=False)
+    st.bar_chart(pd.DataFrame({"次数": oc}).reindex(["直接保存", "改 1 处后保存", "改多处后保存", "放弃，转手动"]), horizontal=True, color="#1f7a4d", sort=False)
     st.markdown("#### 运营最常改什么")
     ch = Counter(x for r in ai for x in r["changes"])
     st.bar_chart(pd.DataFrame({"次数": ch}), horizontal=True, color="#1f7a4d", sort="-次数")
@@ -392,7 +392,7 @@ def page_effect():
 def page_eval():
     st.markdown("## 评测")
     st.markdown("""<div class='note'>这是演示版自己的测试集：题目按两个模拟品牌重新编写，和实习期内部用的测试集不同，所以分数不能直接对比。<br><br>120 条测试题按 5 类需求和 3 类边界情况编写，标准答案由人手写成规则。
-把模型的规则和标准答案都在测试库里执行，圈出的会员完全一致才算对；边界题必须追问，硬出结果算错。
+把模型的规则和标准答案都在测试库里执行，圈出的会员完全一致才算对；边界题必须澄清，硬出结果算错。
 盲测 30 条在 v4 定版后才写，只跑一次。</div>""", unsafe_allow_html=True)
     res_dir = ROOT / "eval" / "results"
     rows = []
@@ -405,12 +405,12 @@ def page_eval():
         b = res_dir / f"blind_{v}.jsonl"
         blind = [json.loads(x) for x in b.read_text(encoding="utf-8").splitlines()] if b.exists() else []
         rows.append({"版本": v, "做法": {"v1": "把表结构给模型，直接写 SQL", "v2": "改成输出规则，程序检查后转 SQL",
-                                       "v3": "加入字典和口径检索", "v4": "时间说法统一规则，说不清必须追问"}[v],
+                                       "v3": "加入标签和口径检索", "v4": "统一时间范围规则，需求不清必须澄清"}[v],
                      "120 条": f"{sum(r['correct'] for r in data) / len(data):.0%}",
                      "不含边界题": f"{sum(r['correct'] for r in nb) / len(nb):.0%}",
                      "盲测 30 条": f"{sum(r['correct'] for r in blind) / len(blind):.0%}" if blind else "—"})
     st.dataframe(pd.DataFrame(rows), hide_index=True, use_container_width=True)
-    st.caption("v1–v3 没有追问能力，20 道边界题必然判错，所以另列“不含边界题”。v4 的 120 条成绩包含看过错题后加的通用规则，可信的是盲测。")
+    st.caption("v1–v3 没有澄清能力，20 道边界题必然判错，所以另列“不含边界题”。v4 的 120 条成绩包含看过错题后加的通用规则，可信的是盲测。")
     p = res_dir / "main_v1.jsonl"
     if p.exists():
         st.markdown("#### v1 直接写 SQL 时的典型错误")
@@ -421,6 +421,6 @@ def page_eval():
                 st.code(r["sql"], language="sql")
 
 
-pg = st.navigation([st.Page(page_segment, title="人群圈选", default=True), st.Page(page_metrics, title="字典和口径"),
+pg = st.navigation([st.Page(page_segment, title="人群圈选", default=True), st.Page(page_metrics, title="标签与口径"),
                     st.Page(page_logs, title="使用日志"), st.Page(page_effect, title="效果指标"), st.Page(page_eval, title="评测")])
 pg.run()

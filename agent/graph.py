@@ -203,7 +203,7 @@ def node_fallback(s: State) -> State:
     if s["version"] == "v4":
         return {"status": "clarify", "clarify": {
             "question": "这句话我没能准确转成规则。可以换个说法，或者从相近的模板开始改：",
-            "options": ["从模板开始", "转为手工配置"], "fallback": True, "errors": s.get("errors", [])}}
+            "options": ["从人群模板开始", "转为手动圈选"], "fallback": True, "errors": s.get("errors", [])}}
     return {"status": "error"}
 
 

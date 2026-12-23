@@ -15,9 +15,9 @@ attributes:
   is_employee:   {label: 是否员工, type: bool, column: is_employee, note: 营销活动通常要排除员工}
   marketing_consent: {label: 同意营销协议, type: bool, column: marketing_consent}
   sms_unsubscribed: {label: 已退订短信, type: bool, column: sms_unsubscribed}
-  wecom_friend:  {label: 是导购企业微信好友, type: bool, column: wecom_friend}
+  wecom_friend:  {label: 已加企业微信, type: bool, column: wecom_friend}
   mini_sub_auth: {label: 授权小程序订阅消息, type: bool, column: mini_sub_auth}
-  marketable:    {label: 可营销, type: bool, column: marketable, note: 同意营销协议且未退订短信}
+  marketable:    {label: 可触达, type: bool, column: marketable, note: 同意营销协议且未退订短信}
 
 metrics:
   spend_amount:   {label: 消费金额, type: number, unit: 元, needs_window: true}
@@ -32,7 +32,7 @@ events:
   browse:         {label: 浏览商品, note: 可按品类、系列、商品筛选}
   add_cart:       {label: 加购, note: 可按品类、系列、商品筛选}
   coupon_receive: {label: 领券, note: 可按券名筛选，可加 coupon_status 为 unused 或 used}
-  coupon_use:     {label: 核销券}
+  coupon_use:     {label: 用券}
 
 event_filters:
   category: {label: 品类}
