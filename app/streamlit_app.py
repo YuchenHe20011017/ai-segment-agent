@@ -43,10 +43,6 @@ h1, h2, h3 { letter-spacing: -0.01em; }
 .note { background:#f6f7f6; border-radius:10px; padding:10px 14px; color:#333; font-size:0.9rem; }
 .big { font-size:2rem; font-weight:700; line-height:1.1; }
 .small { color:var(--muted); font-size:0.85rem; }
-@media (prefers-color-scheme: dark) {
-  .cond { background:transparent; border-color:#333; } .note { background:#1d1f1e; color:#ddd; }
-  .tag { background:#12402a; color:#c9f7da; } .tag.grey { background:#333; color:#ccc; }
-}
 </style>
 """, unsafe_allow_html=True)
 
@@ -151,6 +147,7 @@ def page_segment():
     st.markdown(f"## 人群圈选 <span class='tag grey'>{BRAND_NAMES[ss.brand]}</span>", unsafe_allow_html=True)
     if ss.get("flash"):
         st.success(ss.pop("flash"))
+    st.markdown("<div class='note'>个人复刻演示版：实习期间做的项目，离职后按同样的设计重做。品牌和会员数据均为模拟，不是当时线上系统的真实数据。</div>", unsafe_allow_html=True)
     left, main = st.columns([1, 3.6], gap="medium")
 
     with left:
@@ -353,7 +350,8 @@ def page_logs():
         st.dataframe(pd.DataFrame(ss.session_logs), hide_index=True, use_container_width=True)
     else:
         st.caption("还没有记录。去“人群圈选”页试一下。")
-    st.markdown("#### 灰度 4 周日志")
+    st.markdown("#### 模拟日志 <span class='tag grey'>模拟数据</span>", unsafe_allow_html=True)
+    st.caption("由程序模拟生成，用来演示日志里记哪些字段、怎么用来改进下一版。")
     df = pd.DataFrame([r for r in demo_logs() if r["source"] != "manual_before"])
     if not df.empty:
         df["brand"] = df["brand"].map(BRAND_NAMES)
@@ -365,7 +363,8 @@ def page_logs():
 
 # ---------------------------------------------------------------- 页面：效果
 def page_effect():
-    st.markdown("## 上线效果")
+    st.markdown("## 效果指标 <span class='tag grey'>模拟数据</span>", unsafe_allow_html=True)
+    st.markdown("<div class='note'>以下数字由模拟日志计算，用来演示上线后看哪些指标、每个指标怎么算，不是真实上线结果。</div>", unsafe_allow_html=True)
     logs = demo_logs()
     ai = [r for r in logs if r["source"] != "manual_before"]
     man = [r for r in logs if r["source"] == "manual_before"]
@@ -373,8 +372,8 @@ def page_effect():
     c = st.columns(4)
     c[0].metric("采纳率", f"{len(adopted) / len(ai):.0%}", help="生成后直接保存，或只改 1 个条件就保存")
     c[1].metric("配置耗时中位数", f"{median(r['minutes'] for r in ai if r['minutes']):.0f} 分钟",
-                help="从点开“AI 起草”到保存；对比灰度前 4 周手工拼条件的同类人群")
-    c[1].caption(f"灰度前手工拼条件：{median(r['minutes'] for r in man):.0f} 分钟")
+                help="从点开“AI 起草”到保存；对比手工拼条件的同类人群")
+    c[1].caption(f"手工拼条件：{median(r['minutes'] for r in man):.0f} 分钟")
     c[2].metric("走模板的比例", f"{sum(r['source'] == 'template' for r in ai) / len(ai):.0%}")
     c[3].metric("追问过的比例", f"{sum(r.get('clarified', False) for r in ai) / len(ai):.0%}")
     st.markdown("#### 结果分布")
@@ -392,7 +391,7 @@ def page_effect():
 # ---------------------------------------------------------------- 页面：评测
 def page_eval():
     st.markdown("## 评测")
-    st.markdown("""<div class='note'>120 条测试题按 5 类需求和 3 类边界情况编写，标准答案由人手写成规则。
+    st.markdown("""<div class='note'>这是演示版自己的测试集：题目按两个模拟品牌重新编写，和实习期内部用的测试集不同，所以分数不能直接对比。<br><br>120 条测试题按 5 类需求和 3 类边界情况编写，标准答案由人手写成规则。
 把模型的规则和标准答案都在测试库里执行，圈出的会员完全一致才算对；边界题必须追问，硬出结果算错。
 盲测 30 条在 v4 定版后才写，只跑一次。</div>""", unsafe_allow_html=True)
     res_dir = ROOT / "eval" / "results"
@@ -423,5 +422,5 @@ def page_eval():
 
 
 pg = st.navigation([st.Page(page_segment, title="人群圈选", default=True), st.Page(page_metrics, title="字典和口径"),
-                    st.Page(page_logs, title="使用日志"), st.Page(page_effect, title="上线效果"), st.Page(page_eval, title="评测")])
+                    st.Page(page_logs, title="使用日志"), st.Page(page_effect, title="效果指标"), st.Page(page_eval, title="评测")])
 pg.run()
