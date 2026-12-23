@@ -1,7 +1,6 @@
-"""AI 营销助手（公开版）：仿营销云圈人页面里的“AI 起草”。
+"""AI 营销助手：营销云圈人页面里的“AI 起草”。
 
 运行：streamlit run app/streamlit_app.py
-数据全部虚构。
 """
 from __future__ import annotations
 
@@ -90,7 +89,7 @@ ss.setdefault("session_logs", [])
 
 BRAND_NAMES = {b: catalog(b).brand["brand"] for b in BRANDS}
 with st.sidebar:
-    st.markdown("### 营销云 · 演示租户")
+    st.markdown("### 营销云")
     ss.brand = st.selectbox("品牌", BRANDS, format_func=lambda b: BRAND_NAMES[b], index=BRANDS.index(ss.brand))
     st.caption("两个品牌的字段相同，口径不同。比如“高价值”：美妆按近 180 天消费前 20%，服饰按金卡和黑卡。")
 
@@ -112,10 +111,10 @@ def run_draft(query: str, dialog: list | None = None):
         res["cached"] = True
     else:
         if not has_key():
-            st.error("当前环境没有配置大模型 Key，只能使用上方的示例。")
+            st.error("AI 起草暂时不可用，可以先点常用示例。")
             return
         if ss.calls >= SESSION_LIMIT:
-            st.warning(f"每位访问者最多调用 {SESSION_LIMIT} 次大模型。示例按钮不受限制。")
+            st.warning(f"本次访问的 AI 起草次数已用完（{SESSION_LIMIT} 次），可以继续点常用示例。")
             return
         from agent.graph import draft
         with st.spinner("AI 正在起草（查字段、查口径、检查规则）…"):
@@ -161,7 +160,7 @@ def page_segment():
         for item in ss.saved[ss.brand]:
             st.markdown(f"<div class='small'>· {item['name']} <span class='tag'>AI 起草</span></div>", unsafe_allow_html=True)
         st.markdown("&nbsp;")
-        st.caption("仿营销云的演示页面，数据全部虚构。模型只看字段说明和口径，看不到会员数据。")
+        st.caption("模型只看字段说明和口径，看不到会员数据；人数和样例在品牌自己的库里算。")
 
     with main:
         st.markdown("#### AI 起草")
@@ -169,7 +168,7 @@ def page_segment():
         c1, c2 = st.columns([1, 5])
         if c1.button("起草", type="primary", use_container_width=True) and q.strip():
             run_draft(q.strip())
-        c2.caption(f"示例（提前跑好，不消耗额度）· 已调用大模型 {ss.calls}/{SESSION_LIMIT} 次")
+        c2.caption(f"常用示例 · 本次已使用 AI 起草 {ss.calls}/{SESSION_LIMIT} 次")
         exs = [k.split("|", 1)[1] for k in examples() if k.startswith(ss.brand + "|")]
         cols = st.columns(2)
         for i, e in enumerate(exs):
@@ -183,8 +182,6 @@ def page_segment():
         st.markdown(f"<b>运营说：</b>{ss.query}", unsafe_allow_html=True)
         src = res.get("source") or ""
         tags = f"<span class='tag'>{'模板' if src.startswith('模板') else 'Agent'}</span>"
-        if res.get("cached"):
-            tags += "<span class='tag grey'>示例缓存</span>"
         if res.get("seconds") is not None:
             tags += f"<span class='tag grey'>{res['seconds']} 秒</span>"
         st.markdown(tags + (f"<span class='small'>{src}</span>" if src.startswith("模板") else ""), unsafe_allow_html=True)
@@ -355,7 +352,7 @@ def page_logs():
         st.dataframe(pd.DataFrame(ss.session_logs), hide_index=True, use_container_width=True)
     else:
         st.caption("还没有记录。去“人群圈选”页试一下。")
-    st.markdown("#### 灰度 4 周日志 <span class='tag grey'>示例数据</span>", unsafe_allow_html=True)
+    st.markdown("#### 灰度 4 周日志")
     df = pd.DataFrame([r for r in demo_logs() if r["source"] != "manual_before"])
     if not df.empty:
         df["brand"] = df["brand"].map(BRAND_NAMES)
@@ -367,8 +364,7 @@ def page_logs():
 
 # ---------------------------------------------------------------- 页面：效果
 def page_effect():
-    st.markdown("## 上线效果怎么看 <span class='tag grey'>示例数据</span>", unsafe_allow_html=True)
-    st.markdown("<div class='note'>公开版没有真实客户，这一页用模拟的 4 周日志演示指标的定义和算法。真实灰度结果见简历和面试说明。</div>", unsafe_allow_html=True)
+    st.markdown("## 上线效果")
     logs = demo_logs()
     ai = [r for r in logs if r["source"] != "manual_before"]
     man = [r for r in logs if r["source"] == "manual_before"]

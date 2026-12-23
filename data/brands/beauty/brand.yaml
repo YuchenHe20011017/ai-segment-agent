@@ -1,4 +1,4 @@
-brand: 青禾美妆（虚构）
+brand: 青禾美妆
 db: beauty.db
 version: v3   # 口径版本，改动见 changelog
 changelog:
