@@ -1,4 +1,4 @@
-"""AI 营销助手：营销云圈人页面里的“AI 起草”。
+"""AI 圈人助手：营销云圈人页面里的“AI 起草”。
 
 运行：streamlit run app/streamlit_app.py
 """
@@ -27,7 +27,7 @@ if os.access(ROOT, os.W_OK):
     LOGS.mkdir(exist_ok=True)
 SESSION_LIMIT = 15  # 每个访问者最多调用大模型的次数
 
-st.set_page_config(page_title="AI 起草 · 人群圈选", layout="wide")
+st.set_page_config(page_title="AI 圈人助手 · 人群圈选", layout="wide")
 st.markdown("""
 <style>
 :root { --mint:#b8f5d0; --ink:#111; --muted:#666; --line:#e6e6e6; }
