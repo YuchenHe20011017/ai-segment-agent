@@ -24,7 +24,8 @@ from agent.rules import BRANDS, compile_rule, explain, load_catalog, run_rule, v
 
 APP = ROOT / "app"
 LOGS = ROOT / "logs"
-LOGS.mkdir(exist_ok=True) if os.access(ROOT, os.W_OK) else None
+if os.access(ROOT, os.W_OK):
+    LOGS.mkdir(exist_ok=True)
 SESSION_LIMIT = 15  # 每个访问者最多调用大模型的次数
 
 st.set_page_config(page_title="AI 起草 · 人群圈选", layout="wide")
